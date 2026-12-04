@@ -1,0 +1,711 @@
+{
+  "info": {
+    "name": "Workforce Verification API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run folder 0 first (Sign in), then go top to bottom. Every request has tests."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "0 \u00b7 Supabase Auth (get a token)",
+      "item": [
+        {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{supabaseAnonKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{supabaseUrl}}/auth/v1/signup"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Creates the Supabase user. If email confirmation is on, confirm the email before signing in."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in (saves accessToken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{supabaseAnonKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{supabaseUrl}}/auth/v1/token?grant_type=password"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Run this first. The token is stored in {{accessToken}} and used by every other request. Tokens expire (about 1 hour): sign in again when you get 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"accessToken\", j.access_token);",
+                  "pm.test(\"got access token\", () => pm.expect(j.access_token).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ok true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 \u00b7 Account",
+      "item": [
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me"
+            },
+            "description": "Returns {user, isAdmin, role, org}. Use it to decide which screen to show."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"has user\", () => pm.expect(j.user.id).to.be.a(\"string\"));",
+                  "if (j.org) pm.collectionVariables.set(\"orgId\", j.org.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create organisation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orgs"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"David Corporation\",\n  \"type\": \"agency\",\n  \"rc_number\": \"RC 1234567\",\n  \"contact_email\": \"{{email}}\",\n  \"contact_phone\": \"08000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "type: business | household | agency. rc_number is required unless type is household. New orgs start as 'pending'."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"orgId\", pm.response.json().org.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 \u00b7 Verifications (approved org only)",
+      "item": [
+        {
+          "name": "Create verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifications"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidate_full_name\": \"Adaeze Okonkwo\",\n  \"candidate_other_names\": [\n    \"Ada Okonkwo\"\n  ],\n  \"candidate_phone\": \"08011112222\",\n  \"candidate_email\": \"\",\n  \"role_title\": \"Household driver\",\n  \"purpose\": \"domestic_staff\",\n  \"consent_basis\": \"candidate_consent\",\n  \"notice_given\": true,\n  \"referees\": [\n    {\n      \"referee_name\": \"Mr Bello\",\n      \"referee_company\": \"Lekki Hospitality Ltd\",\n      \"referee_email\": \"\",\n      \"claimed_role\": \"Driver\",\n      \"claimed_start\": \"2022-01-01\",\n      \"claimed_end\": \"2023-06-30\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "purpose: domestic_staff | hospitality | retail | logistics | security | corporate | other. notice_given must be true. Saves verificationId, referenceCode, refToken."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"verificationId\", j.id);",
+                  "pm.collectionVariables.set(\"referenceCode\", j.reference_code);",
+                  "if (j.reference_links && j.reference_links[0]) {",
+                  "  pm.collectionVariables.set(\"referenceId\", j.reference_links[0].reference.id);",
+                  "  pm.collectionVariables.set(\"refToken\", j.reference_links[0].link.split(\"/reference/\")[1]);",
+                  "}",
+                  "pm.test(\"reference code format\", () => pm.expect(j.reference_code).to.match(/^WV-[A-Z0-9]{8}$/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List verifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifications"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"items array\", () => pm.expect(pm.response.json().items).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get verification",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifications/{{verificationId}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json().checks;",
+                  "if (c) { const id = c.find(x => x.type === \"identity\"); if (id) pm.collectionVariables.set(\"checkId\", id.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifications/{{verificationId}}/report"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has limitations\", () => pm.expect(pm.response.json().report.limitations).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add referee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifications/{{verificationId}}/references"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"referee_name\": \"Mrs Eze\",\n  \"referee_company\": \"Ikoyi Homes\",\n  \"claimed_role\": \"Driver\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"referenceId\", j.reference.id);",
+                  "pm.collectionVariables.set(\"refToken\", j.link.split(\"/reference/\")[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Issue new referee link",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifications/{{verificationId}}/references/{{referenceId}}/new-link"
+            },
+            "description": "Old link stops working. Only for referees who have not responded."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"refToken\", pm.response.json().link.split(\"/reference/\")[1]);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 \u00b7 Public (no sign-in)",
+      "item": [
+        {
+          "name": "Referee: view request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/references/{{refToken}}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Referee: submit response",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/references/{{refToken}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employment_confirmed\": true,\n  \"confirmed_role\": \"Driver\",\n  \"confirmed_start\": \"2022-01-01\",\n  \"confirmed_end\": \"2023-06-30\",\n  \"comments\": \"Punctual and reliable.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Candidate: access / correction / dispute request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/disputes"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference_code\": \"{{referenceCode}}\",\n  \"requester_name\": \"Adaeze Okonkwo\",\n  \"requester_contact\": \"08011112222\",\n  \"kind\": \"access\",\n  \"message\": \"Please show me what information you hold about me.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "kind: access | correction | dispute. Always returns 201 even if the code is unknown."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 \u00b7 Admin (platform admins only)",
+      "item": [
+        {
+          "name": "List organisations (pending)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/organizations?status=pending"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const i = pm.response.json().items;",
+                  "if (i && i[0]) pm.collectionVariables.set(\"adminOrgId\", i[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve organisation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/organizations/{{adminOrgId}}/status"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "status: approved | suspended | pending. Set adminOrgId (or run 'List organisations' first)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List verifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/verifications"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Record check result",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/checks/{{checkId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"verified\",\n  \"summary\": \"Identity details matched by a reviewer.\",\n  \"source\": \"Manual review\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "status: pending | in_progress | verified | unable_to_verify | disputed | corrected."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List disputes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/disputes?status=open"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const i = pm.response.json().items;",
+                  "if (i && i[0]) pm.collectionVariables.set(\"disputeId\", i[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update dispute",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/disputes/{{disputeId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\",\n  \"resolution_note\": \"Sent the candidate a copy of their report.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "status: under_review | resolved | rejected."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "orgId",
+      "value": ""
+    },
+    {
+      "key": "verificationId",
+      "value": ""
+    },
+    {
+      "key": "referenceCode",
+      "value": ""
+    },
+    {
+      "key": "referenceId",
+      "value": ""
+    },
+    {
+      "key": "refToken",
+      "value": ""
+    },
+    {
+      "key": "checkId",
+      "value": ""
+    },
+    {
+      "key": "adminOrgId",
+      "value": ""
+    },
+    {
+      "key": "disputeId",
+      "value": ""
+    }
+  ]
+}
