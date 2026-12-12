@@ -6,7 +6,10 @@ import Home from './pages/Home';
 import HowItWorks from './pages/HowItWorks';
 import Trust from './pages/Trust';
 import Individuals from './pages/Individuals';
+import Audience from './pages/Audience';
+import Legal from './pages/Legal';
 import Login from './pages/Login';
+import ResetPassword from './pages/ResetPassword';
 import Onboarding from './pages/Onboarding';
 import Dashboard from './pages/Dashboard';
 import NewVerification from './pages/NewVerification';
@@ -37,15 +40,24 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <Routes>
-      {/* Referee page has its own minimal chrome */}
+      {/* Full-screen pages with their own chrome (no site header or footer) */}
       <Route path="/reference/:token" element={<ReferenceResponse />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
         <Route path="how-it-works" element={<HowItWorks />} />
         <Route path="trust" element={<Trust />} />
         <Route path="individuals" element={<Individuals />} />
-        <Route path="login" element={<Login />} />
+        <Route path="for-businesses" element={<Audience kind="businesses" />} />
+        <Route path="for-households" element={<Audience kind="households" />} />
+        <Route path="for-agencies" element={<Audience kind="agencies" />} />
+        <Route path="privacy" element={<Legal title="Privacy Policy" />} />
+        <Route path="terms" element={<Legal title="Terms of Use" />} />
+        <Route path="acceptable-use" element={<Legal title="Acceptable Use" />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
       </Route>
 
       <Route element={<RequireAuth><AppLayout /></RequireAuth>}>

@@ -14,17 +14,47 @@
   --color-line: #d8dee8;
   --color-alert: #a8431f;
   --color-alert-soft: #f8e4dc;
+  --color-cream: #fbf9f4;
+  --color-forest: #2a6b5a;
+  --color-forest-soft: #dcf0e8;
 }
 
-html { scroll-padding-top: 5rem; }
-body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html {
+  scroll-padding-top: 5rem;
+}
 
-:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* The one moment of motion: the sample report on the home page settles in once. */
-@keyframes settle { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.settle { animation: settle 600ms ease-out both; }
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.settle {
+  animation: settle 600ms ease-out both;
+}
