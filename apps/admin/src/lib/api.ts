@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-export const sb = createClient(import.meta.env.SUPABASE_URL, import.meta.env.SUPABASE_ANON_KEY);
-const BASE = (import.meta.env.API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+export const sb = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
+const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 export async function api<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const { data } = await sb.auth.getSession();
   let r: Response;
