@@ -60,7 +60,7 @@ the IDs the next one needs.
    ```
 4. Web:
    ```bash
-   cd apps/web && cp .env.example .env.local   # fill in the three VITE_ values
+   cd apps/web && cp .env.example .env.local   # fill in the three values
    cd ../.. && npm run dev:web                 # http://localhost:5173
    ```
 5. Sign up in the app, then make yourself platform admin (SQL editor):
@@ -77,7 +77,7 @@ build `npm install && npm run build -w apps/api`, start `npm run start -w apps/a
 Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS` and `APP_URL` to your Vercel URL.
 
 **Vercel (web)**: Import the repo, set Root Directory to `apps/web`, framework Vite.
-Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL` (your Render URL).
+Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `API_URL` (your Render URL).
 `vercel.json` already handles SPA routing.
 
 Free Render services sleep when idle, so the first request after a pause is slow.
