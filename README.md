@@ -1,7 +1,7 @@
 # Workforce Verification Platform
 
 Nigeria-first workforce verification web app, built from the concept paper.
-Working brand name: **KnowWho** (not cleared, change it in `apps/web/src/lib/brand.ts` and `index.html`).
+Working brand name: **StaffCheck** (not cleared, change it in `apps/web/src/lib/brand.ts` and `index.html`).
 
 ```
 apps/web   React + TypeScript + Vite + Tailwind   → Vercel

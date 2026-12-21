@@ -24,7 +24,7 @@ function Login() {
   const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [err, setErr] = useState('');
   return (
     <form className="login" onSubmit={async (e) => { e.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) setErr(error.message); }}>
-      <h1>KnowWho Admin</h1><p className="muted">Staff sign in</p>
+      <h1>StaffCheck Admin</h1><p className="muted">Staff sign in</p>
       {err && <div className="err">{err}</div>}
       <label>Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
       <label>Password<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
@@ -151,7 +151,7 @@ export default function App() {
   if (me.error || !me.data?.isAdmin) return <div className="login"><h1>No admin access</h1><p className="muted">{me.error ? (me.error as Error).message : 'This account is not on the platform staff list.'}</p><button className="btn" onClick={() => sb.auth.signOut()}>Sign out</button></div>;
   return (
     <div className="shell">
-      <aside><div className="brand">KnowWho.<small>Admin portal</small></div><nav>{NAV.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'}>{l}</NavLink>)}</nav><div className="foot">Secure staff workspace</div></aside>
+      <aside><div className="brand">StaffCheck.<small>Admin portal</small></div><nav>{NAV.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'}>{l}</NavLink>)}</nav><div className="foot">Secure staff workspace</div></aside>
       <main><header><span>{me.data.user?.email}</span><button className="btn ghost sm" onClick={() => sb.auth.signOut()}>Sign out</button></header>
         <section><Routes><Route path="/" element={<Overview />} /><Route path="/organisations" element={<Organisations />} /><Route path="/verifications" element={<Verifications />} /><Route path="/disputes" element={<Disputes />} />
           <Route path="/audit" element={<><h1>Audit log</h1><p className="muted">The API records audit entries but has no endpoint to read them yet.</p></>} /></Routes></section></main>

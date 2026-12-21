@@ -2,21 +2,28 @@
 
 @theme {
   --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --color-navy: #0e1f3b;
-  --color-navy-soft: #1b3159;
-  --color-gold: #c9a24b;
-  --color-gold-soft: #f3e9cf;
-  --color-teal: #1b8a8f;
-  --color-teal-soft: #dff1f1;
-  --color-paper: #f5f7fa;
-  --color-ink: #0b1626;
-  --color-muted: #566277;
-  --color-line: #d8dee8;
+
+  /* StaffCheck brand */
+  --color-navy: #0b2d5b;
+  --color-navy-soft: #1a427e;
+  --color-gold: #f4b400;
+  --color-gold-soft: #fdf1cc;
+  --color-gold-deep: #946a00; /* gold for text on light backgrounds */
+  --color-paper: #f8f9fc;
+  --color-cream: #f8f9fc;
+  --color-ink: #081c3a;
+  --color-muted: #5a6780;
+  --color-line: #dce2ee;
+
+  /* Legacy tokens remapped to the brand so existing classes keep working */
+  --color-teal: #0b2d5b;
+  --color-teal-soft: #e3e9f4;
+  --color-forest: #0b2d5b;
+  --color-forest-soft: #e3e9f4;
+
+  /* Functional color, not part of the brand */
   --color-alert: #a8431f;
   --color-alert-soft: #f8e4dc;
-  --color-cream: #fbf9f4;
-  --color-forest: #2a6b5a;
-  --color-forest-soft: #dcf0e8;
 }
 
 html {

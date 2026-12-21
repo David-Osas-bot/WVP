@@ -6,7 +6,7 @@ import AuthShell, { Field, Msg, Submit } from '../components/AuthShell';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 const COPY: Record<Mode, [string, string, string]> = {
-  signin: ['Welcome back', 'Sign in to your KnowWho account.', 'Sign in'],
+  signin: ['Welcome back', 'Sign in to your StaffCheck account.', 'Sign in'],
   signup: ['Create your account', 'Start verifying with a few simple steps.', 'Create account'],
   forgot: ['Reset your password', 'Enter your email and we will send you a reset link.', 'Send reset link'],
 };
@@ -76,7 +76,7 @@ export default function Login() {
         <Submit busy={busy}>{cta}</Submit>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
-        {mode === 'signin' ? <>New to KnowWho? <Link className="font-semibold text-navy underline" to="/login?mode=signup">Create an account</Link></> : <>Already have an account? <Link className="font-semibold text-navy underline" to="/login">Sign in</Link></>}
+        {mode === 'signin' ? <>New to StaffCheck? <Link className="font-semibold text-navy underline" to="/login?mode=signup">Create an account</Link></> : <>Already have an account? <Link className="font-semibold text-navy underline" to="/login">Sign in</Link></>}
       </p>
       {mode === 'signin' && /confirm your email/i.test(err) && <p className="mt-3 text-center"><button className="text-sm font-semibold text-forest underline" onClick={resend}>Resend confirmation email</button></p>}
     </AuthShell>

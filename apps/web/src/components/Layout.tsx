@@ -4,16 +4,14 @@ import { BRAND } from '../lib/brand';
 import { useAuth } from '../lib/auth';
 import { Button } from './ui';
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({ light = false, className = 'h-12 sm:h-14' }: { light?: boolean; className?: string }) {
   return (
-    <Link to="/" className="inline-flex items-center gap-3" aria-label={`${BRAND.name} home`}>
-      <span className={`grid h-10 w-10 place-items-center sm:h-11 sm:w-11 rounded-xl text-gold ${light ? 'bg-white/10' : 'bg-navy'}`}>
-        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5L16 9.5" /></svg>
-      </span>
-      <span className="leading-none">
-        <span className={`block text-xl font-extrabold tracking-tight sm:text-2xl ${light ? 'text-white' : 'text-navy'}`}>Know<span className="text-gold">Who</span></span>
-        <span className={`mt-1 block whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.2em] sm:tracking-[0.28em] ${light ? 'text-white/70' : 'text-navy'}`}>Know who you hire.</span>
-      </span>
+    <Link to="/" className="inline-flex items-center" aria-label={`${BRAND.name} home`}>
+      <img
+        src="/logo.PNG"
+        alt={BRAND.name}
+        className={`w-auto ${className} ${light ? 'brightness-0 invert' : ''}`}
+      />
     </Link>
   );
 }

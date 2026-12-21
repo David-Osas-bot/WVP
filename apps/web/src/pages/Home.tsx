@@ -49,7 +49,7 @@ export default function Home() {
       <section className={`${wrap} grid items-center gap-12 py-16 md:grid-cols-2 md:py-24`}>
         <div>
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-forest"><i className="h-1.5 w-1.5 rounded-full bg-forest" />Better information. Better hiring.</p>
-          <h1 className="mt-6 text-[clamp(3.2rem,8vw,5.6rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">Know who<br />you <span className="text-forest">hire.</span></h1>
+          <h1 className="mt-6 text-[clamp(3.2rem,8vw,5.6rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">Check who<br />you <span className="text-forest">hire.</span></h1>
           <p className="mt-6 max-w-md text-lg leading-8 text-muted">Make more informed hiring decisions with verified employment information, identity checks and trusted references.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to={start} className="inline-flex items-center gap-3 rounded-lg bg-gold px-6 py-4 font-semibold text-navy hover:bg-gold/90">Start a Verification <Icon n="arrow" c="h-4 w-4" /></Link>
@@ -145,7 +145,7 @@ export default function Home() {
       <section className={`${wrap} py-24 text-center`}>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-forest">Your next hire starts with clarity</p>
         <h2 className="mx-auto mt-5 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-[-0.04em] md:text-6xl">Good decisions begin with better information.</h2>
-        <p className="mt-6 text-muted">Take the next step with KnowWho.</p>
+        <p className="mt-6 text-muted">Take the next step with StaffCheck.</p>
         <Link to={start} className="mt-6 inline-flex items-center gap-3 rounded-lg bg-gold px-7 py-4 font-semibold text-navy hover:bg-gold/90">Start a Verification <Icon n="arrow" c="h-4 w-4" /></Link>
         <p className="mt-6 text-xs text-muted">No check can guarantee future conduct.</p>
       </section>
