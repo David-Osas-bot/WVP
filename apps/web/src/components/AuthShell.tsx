@@ -4,7 +4,7 @@ import { Logo } from './Layout';
 
 // Replace the placeholder photos by saving files as apps/web/public/auth/slide-1.jpg, slide-2.jpg, slide-3.jpg
 const SLIDES: { bg: string; img: string; h: ReactNode; p: string }[] = [
-  { bg: 'from-navy via-navy to-navy-soft', img: '/auth/slide-1.jpg', h: <>Know who<br />you <span className="text-gold">hire.</span></>, p: 'Verified employment information, identity checks and trusted references.' },
+  { bg: 'from-navy via-navy to-navy-soft', img: '/auth/slide-1.jpg', h: <>Before <br />you <span className="text-gold">hire,</span> Check.</>, p: 'Verified employment information, identity checks and trusted references.' },
   { bg: 'from-[#0f2f28] via-[#14403a] to-forest', img: '/auth/slide-2.jpg', h: <>A clearer picture,<br />not a score.</>, p: 'Every report explains its sources and what could not be verified.' },
   { bg: 'from-[#2b2410] via-[#4a3a14] to-[#7a5f1d]', img: '/auth/slide-3.jpg', h: <>Fair to<br />everyone.</>, p: 'Human-reviewed findings and a clear right to correct and dispute.' },
 ];
