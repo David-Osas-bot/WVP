@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, sb } from './lib/api';
 import { E } from './lib/endpoints';
@@ -143,6 +143,9 @@ function Disputes() {
 
 export default function App() {
   const [session, setSession] = useState<any>(undefined);
+  const [menu, setMenu] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setMenu(false), [pathname]);
   useEffect(() => { sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data } = sb.auth.onAuthStateChange((_e, s) => setSession(s)); return () => data.subscription.unsubscribe(); }, []);
   const me = useQuery({ queryKey: ['me', session?.user?.id], queryFn: () => api(E.me), enabled: !!session });
   if (session === undefined) return null;
@@ -150,9 +153,13 @@ export default function App() {
   if (me.isLoading) return <p className="muted" style={{ padding: 32 }}>Loading...</p>;
   if (me.error || !me.data?.isAdmin) return <div className="login"><h1>No admin access</h1><p className="muted">{me.error ? (me.error as Error).message : 'This account is not on the platform staff list.'}</p><button className="btn" onClick={() => sb.auth.signOut()}>Sign out</button></div>;
   return (
-    <div className="shell">
+    <div className={`shell${menu ? ' menu-open' : ''}`}>
       <aside><div className="brand">StaffCheck.<small>Admin portal</small></div><nav>{NAV.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'}>{l}</NavLink>)}</nav><div className="foot">Secure staff workspace</div></aside>
-      <main><header><span>{me.data.user?.email}</span><button className="btn ghost sm" onClick={() => sb.auth.signOut()}>Sign out</button></header>
+      <div className="scrim" onClick={() => setMenu(false)} aria-hidden />
+      <main><header>
+        <button className="btn ghost sm menu-btn" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>{menu ? 'Close' : 'Menu'}</button>
+        <span>{me.data.user?.email}</span>
+        <button className="btn ghost sm" onClick={() => sb.auth.signOut()}>Sign out</button></header>
         <section><Routes><Route path="/" element={<Overview />} /><Route path="/organisations" element={<Organisations />} /><Route path="/verifications" element={<Verifications />} /><Route path="/disputes" element={<Disputes />} />
           <Route path="/audit" element={<><h1>Audit log</h1><p className="muted">The API records audit entries but has no endpoint to read them yet.</p></>} /></Routes></section></main>
     </div>
